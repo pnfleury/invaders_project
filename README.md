@@ -1,7 +1,7 @@
 # <img src="screenshots/extra.png" alt="Logo" width="60" height=""> ATTACK ON SOLAR SYSTEM
 ## Um jogo no estilo do antigo arcade "space invaders".
 
-### Status: 🧪 versão atual - v0.4.0-beta
+### Status: 🧪 versão atual - v0.5.0-beta
 
 ### Objetivo
 - Este é meu primeiro jogo e meu objetivo é fazer um jogo completo com estagios, pontuação, vidas, tela inicial, salvar as iniciais, menu de pausa, tela final do jogo, efeitos sonoros, musica e tudo mais que um jogo precisa.
@@ -9,9 +9,8 @@
 
 
 ### Status do projeto
-- Em desenvolvimento.  
-No momento esta em fase beta, mas esta jogável com todos os estagios e funcionalidades.
-- Ultima atualização em 05/11/2026.
+- Em desenvolvimento na versão beta, mas praticamente completo com todos os estagios e funcionalidades.
+- Ultima atualização em 30/11/2026.
 
 ### Gameplay
 - O objetivo do jogo é destruir todos os alienigenas invasores e expulsa-los de vez do nosso sistema solar. Começando pela Terra e depois Lua, Marte, Jupiter, Saturno, Urano, Netuno. Cada planeta e satelite natural possui tres estagios, totalizando vinte e um estagios, além de enfrentar o chefão antes de partir para outro planeta. 
@@ -24,7 +23,7 @@ ESC para dar pausa e sair do jogo.
 ENTER para iniciar o jogo.
 v
 ### Config
-- Este jogo funciona na resolução de 720 x 480.
+- Este jogo funciona na resolução de 720 x 480 e pode ser jogado no navegador.
 - Controle só com teclado.
 
 ### Funcionalidades  

@@ -7,6 +7,7 @@ from alien import Alien, Extra, Boss
 from alien_laser import AlienLaser, ExtraLaser, BossLaser
 from laser import Laser
 from menu import *
+from explosions import BossExplosion, ExtraExplosion, AlienExplosion, ShipExplosion
 import scenary
 from scenary import Planet
 from spritesheets import SpriteSheet
@@ -19,38 +20,25 @@ class Game:
         self.clock = pygame.time.Clock()
         
         # initialize screen
-        self.screen =  pygame.display.set_mode((self.s.screen_width, self.s.screen_heigth), self.s.flags)
+        self.screen =  pygame.display.set_mode((self.s.screen_width, self.s.screen_heigth))
         pygame.display.set_caption("Attack on Solar System")
         self.screen_rect = self.screen.get_rect()
 
-
         # Lifes indicator on top right screen
-        self.life_surf_original = pygame.image.load(self.resource_path('assets/graphics/player.png')).convert_alpha()
-        self.life_surf = pygame.transform.scale_by(self.life_surf_original, 0.8)
-        self.live_x_start_pos = self.s.screen_width - (self.life_surf.get_size()[0] * 2.3 + 55)
-        self.life_x = self.live_x_start_pos + ((self.life_surf.get_size()[0]))  
-
+        self.life_surf_original = pygame.image.load(self.resource_path('assets/graphics/ship/sprite_0.png')).convert_alpha()
+        self.life_surf = pygame.transform.scale_by(self.life_surf_original, 0.6)
+        self.life_rect = self.life_surf.get_rect(midleft = (self.s.screen_width - self.life_surf.get_size()[0] * 2.5, self.s.screen_heigth - 15))
+       
         # Title points animation spritesheet
         self.title_points = []
         self.points_spritesheet = SpriteSheet('assets/graphics/spritesheets/points/points.png', self)
-        for x in range (0, 19):
+        for x in range (0, 16):
             self.title_points.append(self.points_spritesheet.parse_sprite(f'points{x}.png'))
        
         # Load explosions images
-        self.explosion_alien = pygame.image.load(self.resource_path('assets/graphics/alien_explosion.png')).convert_alpha() 
-        self.explosion_extra = pygame.image.load(self.resource_path('assets/graphics/extra_explosion.png')).convert_alpha()
-        self.explosion_boss = pygame.image.load(self.resource_path('assets/graphics/boss_explosion/sprite_0.png')).convert_alpha()
         self.laser_hit = pygame.image.load(self.resource_path('assets/graphics/laser_hit.png')).convert_alpha()
-        self.explosion_player = pygame.image.load(self.resource_path('assets/graphics/player_explosion.png')).convert_alpha()
         self.block_hit = pygame.image.load(self.resource_path('assets/graphics/block_hit.png')).convert_alpha()
         self.laser_miss = pygame.image.load(self.resource_path('assets/graphics/laser_miss.png')).convert_alpha()
-        self.boss_loss_sprites =[]
-        self.boss_loss_sprites.append (pygame.image.load(self.resource_path('assets/graphics/boss_explosion/sprite_0.png')).convert_alpha())
-        self.boss_loss_sprites.append (pygame.image.load(self.resource_path('assets/graphics/boss_explosion/sprite_1.png')).convert_alpha())
-        self.boss_loss_sprites.append (pygame.image.load(self.resource_path('assets/graphics/boss_explosion/sprite_2.png')).convert_alpha())
-        self.boss_loss_sprites.append (pygame.image.load(self.resource_path('assets/graphics/boss_explosion/sprite_3.png')).convert_alpha())
-        self.current_boss_loss_sprite = 0
-
 
         # Load pause image
         self.pause_keys = pygame.image.load(self.resource_path('assets/graphics/pause_keys.png')).convert_alpha()
@@ -60,8 +48,9 @@ class Game:
         self.font_title = pygame.font.Font(self.resource_path('assets/font/Pixelzone.ttf'), 72)
         self.font_credits = pygame.font.Font(self.resource_path('assets/font/Pixelzone.ttf'), 24)
         self.font_copyright = pygame.font.Font(self.resource_path('assets/font/Pixelzone.ttf'), 20)
-        self.font_scoreboard = pygame.font.Font(self.resource_path('assets/font/Pixeled.ttf'), 10) #GradientVector.otf
-        self.font_points = pygame.font.Font(self.resource_path('assets/font/Pixeled.ttf'), 10)
+        self.font_scoreboard = pygame.font.Font(self.resource_path('assets/font/Pixelzone.ttf'), 30) 
+        self.font_points = pygame.font.Font(self.resource_path('assets/font/Pixelzone.ttf'), 24)
+        self.font_lifes = pygame.font.Font(self.resource_path('assets/font/Pixelzone.ttf'), 20)
         self.font_planets = pygame.font.Font(self.resource_path('assets/font/Y224-2vdae.ttf'), 36)
         self.font_display = pygame.font.Font(self.resource_path('assets/font/Pixeled.ttf'), 18)
         self.font_game_over = pygame.font.Font(self.resource_path('assets/font/Pixeled.ttf'), 48)
@@ -146,6 +135,10 @@ class Game:
         self.lasers = pygame.sprite.Group()
         self.stars = pygame.sprite.Group()
         self.boss = pygame.sprite.GroupSingle()
+        self.boss_explosion = pygame.sprite.Group()
+        self.extra_explosion = pygame.sprite.Group()
+        self.alien_explosion = pygame.sprite.Group()
+        self.ship_explosion = pygame.sprite.Group()
 
 
         """ initialize variables """
@@ -184,9 +177,6 @@ class Game:
         # variable used on leave_planet_animation function
         self.i = 0
         
-        ## Start game flags
-        # Flag for start the game
-        #self.s.running = True
         # Flag for start/ stop the game_loop function
         self.playing = False
         
@@ -223,7 +213,6 @@ class Game:
             y = rand_y
             self.star_sprite = scenary.Stars((self.red, self.green, self.blue), x, y, self)
             self.stars.add(self.star_sprite)
-
 
 
     def create_obstacle(self, offset_x):
@@ -331,36 +320,20 @@ class Game:
         """Draws images of the explosions on the screen if there are any in the list"""
         for exp in self.s.active_explosions:
             match exp['hit']:
-                case 'extra_explosion':
-                    self.screen.blit(self.explosion_extra,  exp["pos"])
-                case 'boss_hit':
-                    self.screen.blit(self.explosion_extra,  exp["pos"])
-                case 'boss_explosion':
-                    self.current_boss_loss_sprite += 0.2
-                    if self.current_boss_loss_sprite >= len (self.boss_loss_sprites):
-                        self.current_boss_loss_sprite = 0
-                        break
-                    self.screen.blit(self.boss_loss_sprites[int(self.current_boss_loss_sprite)],  exp["pos"])
                 case 'extra':
-                    self.draw_text(f"{exp['points']}",  self.font_points, 'red', exp['pos'][0] + 20, exp['pos'][1] + 15)
+                    colorx = randint(0, 255)
+                    colory = randint(0, 255)
+                    colorz = randint(0 ,255)
+                    self.draw_text(f"{exp['points']}",  self.font_points, (colorx, colory, colorz), exp['pos'][0], exp['pos'][1])
                 case 'laser':
-                    self.screen.blit(self.laser_hit, exp["pos"])
-                case 'alien':
-                    self.screen.blit(self.explosion_alien,  exp["pos"])                                 
-                case 'player':
-                    self.screen.blit(self.explosion_player, exp["pos"])
-                    self.lasers.empty()
-                    if exp["time"] <= 90:
-                        self.player.add(self.player_sprite)
-                        self.player_sprite.restart_player_location()
+                    self.screen.blit(self.laser_hit, exp["pos"])                           
                 case 'block':
                     self.screen.blit(self.block_hit, exp["pos"])
                 case 'laser_miss':
                     self.screen.blit(self.laser_miss, exp["pos"])
                 case 'fleet_bottom':
-                    self.screen.blit(self.explosion_player, exp["pos"])
+                    self.player_hit()
                     self.s.lives = -1
-
                 case 'earth':
                     self.draw_text(f'DEFEND EARTH',  self.font_planets, '#E1E6E7', exp['pos'][0], exp['pos'][1])
                 case 'moon':
@@ -387,6 +360,12 @@ class Game:
                     if self.blink_time > 1:
                         self.draw_text(f'WARNING',  self.font_display, 'red', exp['pos'][0], exp['pos'][1]) 
 
+    def player_hit(self):
+        self.ship_explosion.add(ShipExplosion (self.player_sprite.rect.center, self))
+        self.player.add(self.player_sprite)
+        if self.s.lives > -1:
+            self.player_sprite.restart_player_location()
+    
     
     def player_laser_collision (self):
         for laser in self.lasers:
@@ -397,8 +376,9 @@ class Game:
             aliens_hit = pygame.sprite.spritecollide(laser, self.aliens, True)
             if aliens_hit:
                 for alien in aliens_hit:
-                    self.s.active_explosions.append({"pos" : (alien.rect.x, alien.rect.y), "time" : 100, "hit" : "alien"})                       
-                    self.s.score += alien.value 
+                    self.alien_explosion.add(AlienExplosion(alien.rect.center, self))
+                    self.s.alien_value = alien.value
+                    self.s.score += alien.value
                 laser.kill()
                 self.explosion_sound.play()
                 self.s.alien_speed *= self.s.alien_speedup_scale                
@@ -407,8 +387,8 @@ class Game:
             if extra_hit:
                 for extra in extra_hit:
                     self.s.extra_point = choice (self.s.extra_list_points)
-                    self.s.active_explosions.append({"pos" : (extra.rect.x, extra.rect.y), "time" : 300, "hit" : "extra_explosion"})
-                    self.s.active_explosions.append({"pos" : (extra.rect.x, extra.rect.y), "time" : 1300, "hit" : "extra", "points" : self.s.extra_point})
+                    self.extra_explosion.add(ExtraExplosion(extra.rect.center, self))
+                    self.s.active_explosions.append({"pos" : (extra.rect.centerx, extra.rect.centery), "time" : 1300, "hit" : "extra", "points" : self.s.extra_point})
                     self.extra_explosion_sound.play()
                     self.extra_alien_sound.stop()
                     self.s.score += self.s.extra_point
@@ -416,13 +396,19 @@ class Game:
             # Boss alien 
             boss_hit = pygame.sprite.spritecollideany(laser, self.boss)
             if boss_hit:
-                self.s.active_explosions.append({"pos" : (laser.rect.x, laser.rect.y), "time" : 100, "hit" : "boss_hit"})
+                # change color to white when get hit
+                nova_imagem = self.boss_sprite.image.copy()
+                pygame.transform.threshold(nova_imagem, self.boss_sprite.image, self.s.extra_color[self.s.color_index], threshold=(0, 0, 0, 0), 
+                set_color= ('white'), inverse_set=True)
+                self.boss_sprite.image = nova_imagem
+                # add hit to boss total hits
                 self.s.boss_hits += 1
+                # when get to total hits, stop music, play sound, kill sprite, show explosion and reset hits
                 if self.s.boss_hits == self.s.boss_total_hits:
                     self.boss_music.stop()
                     self.boss_loss_sound.play()
                     self.boss.empty()
-                    self.s.active_explosions.append({"pos" : (self.boss_sprite.rect.x, self.boss_sprite.rect.y), "time" : 600, "hit" : "boss_explosion"})
+                    self.boss_explosion.add(BossExplosion (self.boss_sprite.rect.center, self))
                     self.s.boss_hits = 0
                 laser.kill()
                 self.explosion_sound.play()
@@ -453,7 +439,8 @@ class Game:
                 self.player_explosion_sound.play()
                 self.s.lives -= 1
                 self.alien_lasers.empty()
-                self.s.active_explosions.append({"pos" : (self.player_sprite.rect.x, self.player_sprite.rect.y), "time" : 500, "hit" : "player"})                                  
+                self.player_hit()
+                
             # Blocks 
             if pygame.sprite.spritecollide (laser, self.blocks, True):
                 self.s.active_explosions.append({"pos" : (laser.rect.x, laser.rect.y), "time" : 500, "hit" : "block"})
@@ -467,7 +454,7 @@ class Game:
                 self.player_explosion_sound.play()
                 self.s.lives -= 1
                 self.extra_lasers.empty()
-                self.s.active_explosions.append({"pos" : (self.player_sprite.rect.x, self.player_sprite.rect.y), "time" : 500, "hit" : "player"})                                          
+                self.player_hit()
             # Blocks 
             if pygame.sprite.spritecollide (laser, self.blocks, True):
                 self.s.active_explosions.append({"pos" : (laser.rect.x, laser.rect.y), "time" : 500, "hit" : "block"})
@@ -479,7 +466,7 @@ class Game:
         if pygame.sprite.groupcollide(self.boss_lasers, self.player, True, True):
             self.player_explosion_sound.play()
             self.s.lives -= 1
-            self.s.active_explosions.append({"pos" : (self.player_sprite.rect.x, self.player_sprite.rect.y), "time" : 500, "hit" : "player"})                                                     
+            self.player_hit()
         # Blocks 
         block_hit = pygame.sprite.groupcollide (self.boss_lasers, self.blocks, True, True)
         for block in block_hit:
@@ -495,7 +482,7 @@ class Game:
         # Player
         if pygame.sprite.groupcollide(self.player, self.aliens, True, True):
             self.player_explosion_sound.play()
-            self.s.active_explosions.append({"pos" : (self.player_sprite.rect.x, self.player_sprite.rect.y), "time" : 800, "hit" : "fleet_bottom"})
+            self.s.active_explosions.append({"pos" : (self.player_sprite.rect.x, self.player_sprite.rect.y), "time" : 0, "hit" : "fleet_bottom"})
 
     def boss_collision (self):
         # Blocks
@@ -506,8 +493,8 @@ class Game:
         # Player
         if pygame.sprite.groupcollide(self.player, self.boss, True, True):
             self.player_explosion_sound.play()
-            self.s.active_explosions.append({"pos" : (self.player_sprite.rect.x, self.player_sprite.rect.y), "time" : 800, "hit" : "fleet_bottom"})
-                            
+            self.s.active_explosions.append({"pos" : (self.player_sprite.rect.x, self.player_sprite.rect.y), "time" : 0, "hit" : "fleet_bottom"})
+    
     
     def collision_checks(self):
         """Check all the sprites collisions"""
@@ -549,11 +536,11 @@ class Game:
             self.s.hi_score = self.s.score
         # display the current level
         if self.s.level > 0:
-            self.draw_text(f'LEVEL: {self.s.level}',  self.font_scoreboard, self.s.text_col, self.s.screen_width - 200, 20)
+            self.draw_text(f'LEVEL: {self.s.level}',  self.font_scoreboard, self.s.text_col, self.s.screen_width - 80, 20)
         # display the player life remaining
         if self.s.lives == -1: self.s.lives = 0
-        self.draw_text(f'x {self.s.lives}',  self.font_scoreboard, self.s.text_col, self.s.screen_width - 40, 20)
-        self.screen.blit(self.life_surf, (self.life_x,13))
+        self.draw_text(f'x {self.s.lives}',  self.font_lifes, 'white', self.s.screen_width - self.life_surf.get_size()[0], self.s.screen_heigth - 15)
+        self.screen.blit(self.life_surf, self.life_rect)
         # display double shot warning
         if self.s.level == 7 and self.s.double_shoot_warning:
             self.blink_text()
@@ -719,6 +706,9 @@ class Game:
         self.planets.empty()
         self.player.empty()
         self.boss.empty()
+        self.boss_lasers.empty()
+        self.alien_explosion.empty()
+        self.boss_explosion.empty()
         self.planets.add(self.planet)
         self.player.add(self.player_sprite)
         self.planet.rect = self.planet.image.get_rect(topleft = (0, self.s.screen_heigth))
@@ -770,21 +760,24 @@ class Game:
         match self.s.level:
             # EARTH
             case 1 | 2 | 3:
+                self.s.color_index = 0
                 self.s.alien_bullets_allowed = 1
                 if not self.aliens:
                     self.finish_planet_animation = False 
             # MOON
             case 4 | 5 | 6:
+                self.s.color_index = 1
                 self.s.activate_extra_shot = True
                 self.s.alien_speed = 0.83 # 5% increase fleet speed
                 self.s.boss_speed = 3.15
                 self.s.alien_bullets_allowed = 2
                 self.s.extra_bullets_allowed = 1
-                self.s.boss_total_hits = 12
+                self.s.boss_total_hits = 14
                 if not self.aliens:
                     self.finish_planet_animation = False              
             # MARS
             case 7 | 8 | 9:
+                self.s.color_index = 2
                 self.s.alien_speed = 0.88 # 5% increase fleet speed
                 self.s.boss_speed = 3.30
                 self.s.alien_bullets_allowed = 3
@@ -795,24 +788,27 @@ class Game:
                     self.finish_planet_animation = False      
             # JUPITER
             case 10 | 11 | 12:
+                self.s.color_index = 3
                 self.s.alien_speed = 0.93 # 5% increase fleet speed
                 self.s.boss_speed = 3.45
                 self.s.alien_bullets_allowed = 4
                 self.s.extra_bullets_allowed = 3
                 self.s.boss_bullets_allowed = 2
-                self.s.boss_total_hits = 22  
+                self.s.boss_total_hits = 23 
                 if not self.aliens:
                     self.finish_planet_animation = False
             # SATURN
             case 13 | 14 | 15:
+                self.s.color_index = 4
                 self.s.alien_speed = 0.98 # 5% increase fleet speed
                 self.s.boss_speed = 3.60
                 self.s.alien_bullets_allowed = 5
-                self.s.boss_total_hits = 25 
+                self.s.boss_total_hits = 26 
                 if not self.aliens:
                     self.finish_planet_animation = False
             # URANUS
             case 16 | 17 | 18:
+                self.s.color_index = 5
                 self.s.alien_speed = 1.03 # 5% increase fleet speed
                 self.s.boss_speed = 3.75
                 self.s.alien_bullets_allowed = 6
@@ -822,6 +818,7 @@ class Game:
                     self.finish_planet_animation = False
             # NEPTUNE
             case 19 | 20 | 21:
+                self.s.color_index = 6
                 self.s.alien_speed = 1.03 # keep fleet speed
                 self.s.boss_speed = 3.90
                 self.s.alien_bullets_allowed = 6
@@ -939,9 +936,13 @@ class Game:
                 self.extra_lasers.update()
                 self.boss_lasers.update()
                 self.blocks.update()
+                self.extra_explosion.update()
                 self.extra.update()
                 self.boss.update()
                 self.planets.update()
+                self.boss_explosion.update()
+                self.alien_explosion.update()
+                self.ship_explosion.update()
                 self.actual_time = pygame.time.get_ticks()
                 
                 self.explosion_time()
@@ -955,11 +956,11 @@ class Game:
                 self.planet_animation()
                 self.ship_boost_time(self.ship_time, self.start_boost)
                 self.zero_lives_check()
-                self.display_scoreboard()
         
                 self.stars.draw(self.screen)
                 self.planets.draw(self.screen)
                 self.player.draw (self.screen)
+                self.display_scoreboard()
                 self.lasers.draw(self.screen)
                 self.aliens.draw(self.screen)
                 self.alien_lasers.draw(self.screen)
@@ -968,8 +969,13 @@ class Game:
                 self.blocks.draw(self.screen)
                 self.extra.draw(self.screen)
                 self.boss.draw(self.screen)
+                self.boss_explosion.draw(self.screen)
+                self.extra_explosion.draw(self.screen)
+                self.alien_explosion.draw(self.screen)
+                self.ship_explosion.draw(self.screen)
                 self.draw_explosion()
                 self.redraw_blocks()
+                
                 #self.crt.draw()
                 pygame.display.flip()
                 self.dt = self.clock.tick(60)

@@ -18,7 +18,7 @@ class Settings:
         self.bonus = 100000
         
         # Font color
-        self.text_col = ('white') 
+        self.text_col = 'white' #('#ffef1f') 
         
         ## Initialize score and hiscore variables
         self.hiscore_file = "hiscore.pkl"
@@ -68,6 +68,7 @@ class Settings:
 
     
         # Aliens settings
+        self.alien_value = 0
         self.alien_speedup_scale = 1.04
         self.alien_laser_y = 9
         self.alien_direction = 1
@@ -81,6 +82,8 @@ class Settings:
         self.aliens_y_offset = 60
    
         # Extra alien settings
+        self.extra_color = ['#287ab8', '#8b8786', '#ff0000', '#cd5d0d', '#d99b52', '#06f8fd', '#4165f9' ]
+        self.color_index = 0
         self.range_a = 800
         self.range_b = 1600
         self.extra_spawn_time = randint (self.range_a, self.range_b)
@@ -138,7 +141,7 @@ class Settings:
         self.boss_bullets_speed = 6
         self.boss_bullets_allowed = 1
         self.boss_hits = 0
-        self.boss_total_hits = 10 #10
+        self.boss_total_hits = 12 #12
         self.boss_speedup_scale = 0.5
         self.start_boss_update = False
         self.executed_boss_animation = False
@@ -163,5 +166,3 @@ class Settings:
         self.played_once = False
         self.wait = 0
         self.wait_2 = 0
-       
-        

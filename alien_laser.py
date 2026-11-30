@@ -35,10 +35,9 @@ class ExtraLaser (Sprite):
         super().__init__()
         self.game = game
         self.sprites = []
-        self.sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/extra_shoot/sprite_0.png')).convert_alpha())
-        self.sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/extra_shoot/sprite_1.png')).convert_alpha())
-        self.sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/extra_shoot/sprite_2.png')).convert_alpha())
-        self.sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/extra_shoot/sprite_3.png')).convert_alpha())
+        for value in range(0, 4):
+            self.sprites.append (pygame.image.load(self.game.resource_path(f'assets/graphics/extra_shoot/sprite_{value}.png')).convert_alpha())
+       
         self.current_sprite = 0
         self.image = self.sprites[self.current_sprite]
         self.rect = self.image.get_rect(center = pos)
@@ -66,10 +65,9 @@ class BossLaser (Sprite):
         super().__init__()
         self.game = game
         self.sprites = []
-        self.sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/boss_shot/sprite_0.png')).convert_alpha())
-        self.sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/boss_shot/sprite_1.png')).convert_alpha())
-        self.sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/boss_shot/sprite_2.png')).convert_alpha())
-        self.sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/boss_shot/sprite_3.png')).convert_alpha())
+        for value in range(0, 4):
+            self.sprites.append (pygame.image.load(self.game.resource_path(f'assets/graphics/boss_shot/sprite_{value}.png')).convert_alpha())
+     
         self.current_sprite = 0
         self.image = self.sprites[self.current_sprite]
         self.rect = self.image.get_rect(center = pos)

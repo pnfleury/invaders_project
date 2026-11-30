@@ -11,6 +11,7 @@ class Menu():
         self.keys_image = pygame.image.load(self.game.resource_path('assets/graphics/keys.png')).convert_alpha()
         self.hiscore_keys_image = pygame.image.load(self.game.resource_path('assets/graphics/hiscore_keys.png')).convert_alpha()
         self.copyright_image = pygame.image.load(self.game.resource_path('assets/graphics/copyright.png')).convert_alpha()
+        
 
        # Title points animation settings
         self.current_sprite = 0
@@ -71,19 +72,20 @@ class Menu():
             self.game.screen.blit(self.earth_view,(0, 300))
             self.draw_text_topleft("ATTACK on", self.game.font_title, '#ff0000', self.game.s.screen_width / 6, 50)
             self.draw_text_topleft("SOLAR SYSTEM", self.game.font_title, '#ffef1f', self.game.s.screen_width / 6, 110)
+            
             self.blink_text()
 
             
             self.wait += 0.05 
             match self.wait:     
-                case w if w > 25 and w < 50:
-                    self.current_sprite += 0.08
+                case w if w > 25 and w < 65:
+                    self.current_sprite += 0.04
                     if self.current_sprite >= len (self.game.title_points):
                         self.current_sprite = 0
                     self.image = self.game.title_points[int(self.current_sprite)]
                     self.game.screen.blit(self.image, self.rect)
     
-                case w if w > 50:
+                case w if w > 65:
                     self.draw_text_topleft("DEVELOPMENT, PROGRAMMING, ART AND AUDIO", self.game.font_credits, 'white', self.game.s.screen_width / 6, 180)
                     self.draw_text_topleft("PAULO FLEURY", self.game.font_credits, self.first_color, self.game.s.screen_width / 6, 195)
                     self.draw_text_topleft("PLANET IMAGES", self.game.font_credits, 'white', self.game.s.screen_width / 6, 220)
@@ -92,7 +94,7 @@ class Menu():
                     if self.wait > 85: self.wait = 0
             
             self.draw_text_topleft("2026 PAULO FLEURY", self.game.font_copyright, '#c4c4c4', 65, self.game.s.screen_heigth - 50)
-            self.draw_text_topleft("V.0.4.0-BETA", self.game.font_copyright, '#c4c4c4', 65, self.game.s.screen_heigth - 35)
+            self.draw_text_topleft("V.0.5.0-BETA", self.game.font_copyright, '#c4c4c4', 65, self.game.s.screen_heigth - 35)
             self.game.screen.blit(self.copyright_image, (45, self.game.s.screen_heigth - 48)) 
 
             self.game.screen.blit(self.keys_image, (65, 300)) 
@@ -167,8 +169,8 @@ class GameOver (Menu):
         self.game.planets.draw(self.game.screen) 
         self.game.blocks.draw(self.game.screen)
         self.game.aliens.draw(self.game.screen)
-        if self.count < 2:
-            self.game.screen.blit(self.game.explosion_player, (self.game.player_sprite.rect.x, self.game.player_sprite.rect.y))
+        self.game.ship_explosion.draw(self.game.screen)
+        self.game.ship_explosion.update()
         self.draw_text("GAME OVER", self.game.font_game_over, "#3F0422", self.game.screen_rect.centerx + 6, self.game.screen_rect.centery + 6)
         self.draw_text("GAME OVER", self.game.font_game_over, '#FF007F', self.game.screen_rect.centerx, self.game.screen_rect.centery)
 

@@ -1,7 +1,6 @@
-import pygame
+import pygame, random
 from pygame.sprite import Sprite
-#from random import randint
-import random
+
 
 class Block(Sprite):
     """ Shields player class """

@@ -8,10 +8,10 @@ class Player (Sprite):
         super().__init__()
         self.game = game
         self.player_sprites =  []
-        self.player_sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/player.png')).convert_alpha())
-        self.player_sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/ship_ciano/sprite_0.png')).convert_alpha())
-        self.player_sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/ship_ciano/sprite_1.png')).convert_alpha())
-        self.player_sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/ship_ciano/sprite_2.png')).convert_alpha())
+        
+        for value in range (0, 4):
+            self.player_sprites.append (pygame.image.load(self.game.resource_path(f'assets/graphics/ship/sprite_{value}.png')).convert_alpha())
+       
         self.current_sprite = 0
         self.image = self.player_sprites[self.current_sprite]
         
