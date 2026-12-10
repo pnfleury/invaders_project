@@ -1,5 +1,5 @@
 import pygame, os, pickle
-from random import randint
+from random import randint, choice, choices
 
 
 class Settings:
@@ -76,10 +76,11 @@ class Settings:
         self.alien_time_between_bullets = 900
         self.alien_rows = 5 #5
         self.alien_cols = 11 #11
-        self.alien_x_distance = 42  
-        self.alien_y_distance = 29
-        self.aliens_x_offset = 42  
-        self.aliens_y_offset = 60
+        self.alien_x_distance = 42  #42
+        self.alien_y_distance = 29  #29
+        self.aliens_x_offset =  self.screen_width / 5
+        self.aliens_y_offset = - 100 #60
+       
    
         # Extra alien settings
         self.extra_color = ['#287ab8', '#8b8786', '#ff0000', '#cd5d0d', '#d99b52', '#06f8fd', '#4165f9' ]
@@ -126,6 +127,8 @@ class Settings:
         self.alien_speed = 0.78 
         self.alien_bullets_allowed = 1
         self.alien_laser_speed = 3
+        self.aliens_animation = True
+        self.aliens_movement = False
         # extra alien settings
         self.extra_shoot_interval = 1000
         self.last_extra_shoot = pygame.time.get_ticks()
@@ -137,7 +140,7 @@ class Settings:
         self.boss_shoot_interval = 600
         self.last_boss_shoot = pygame.time.get_ticks()
         self.boss_speed = 3
-        self.boss_direction = 1
+        self.boss_direction = choice([1, -1])
         self.boss_bullets_speed = 6
         self.boss_bullets_allowed = 1
         self.boss_hits = 0

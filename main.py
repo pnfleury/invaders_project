@@ -245,7 +245,7 @@ class Game:
                 if row_index == 0: alien_sprite = Alien('silver', x, y, self)
                 elif 1 <= row_index <=2: alien_sprite = Alien('green', x, y, self)
                 else: alien_sprite = Alien('red', x, y, self)
-                self.aliens.add(alien_sprite)    
+                self.aliens.add(alien_sprite)
            
     def alien_position_checker(self):
         """Check if the alien fleet had reach the side edge of the screen"""
@@ -277,7 +277,7 @@ class Game:
                 laser_sprite = AlienLaser (random_alien.rect.midbottom, self)
                 self.alien_lasers.add(laser_sprite)
                 self.alien_laser_sound.play()
-
+    
     def extra_shoot(self):
         """ Create the aliens shoot"""
         if self.s.activate_extra_shot:
@@ -595,12 +595,14 @@ class Game:
         the fleet speed resets, the difficulty increases, and a new fleet is created. """
         if self.level_up_active:
             if not self.aliens:
+                self.s.aliens_animation = True
+                self.s.aliens_movement = False
                 self.alien_fleet_sound.stop()
                 if self.pause_time(8, True): 
                     self.s.level +=1
                     self.restart_speed()
                     self.raise_difficulty()
-                    self.s.alien_direction = 1
+                    self.s.alien_direction = choice([1, -1])
                     self.alien_setup()
                     self.extra_sprite.execute = True
                     self.alien_fleet_sound.play(loops=-1)
@@ -622,16 +624,16 @@ class Game:
                 self.extra_explosion_sound.play()
                 self.extra.empty()
                 self.extra_alien_sound.stop()
+
     
     def boss_fight(self):
         if not self.s.boss_executed:
             self.s.start_boss_update = False
             self.current_boss_loss_sprite = 0
-            self.s.boss_direction = 1
+            self.s.boss_direction = choice([1, -1])
             self.boss_sprite.rect = self.boss_sprite.image.get_rect(center = (self.s.screen_width / 2, -60))
             self.boss_sprite.x = float(self.boss_sprite.rect.x)
             self.boss_sprite.y = float(self.boss_sprite.rect.y)
-            self.s.boss_speed = 3
             self.boss.add(self.boss_sprite)
             self.s.boss_executed = True
            
@@ -794,7 +796,7 @@ class Game:
                 self.s.alien_bullets_allowed = 4
                 self.s.extra_bullets_allowed = 3
                 self.s.boss_bullets_allowed = 2
-                self.s.boss_total_hits = 23 
+                self.s.boss_total_hits = 22 
                 if not self.aliens:
                     self.finish_planet_animation = False
             # SATURN
@@ -803,7 +805,7 @@ class Game:
                 self.s.alien_speed = 0.98 # 5% increase fleet speed
                 self.s.boss_speed = 3.60
                 self.s.alien_bullets_allowed = 5
-                self.s.boss_total_hits = 26 
+                self.s.boss_total_hits = 24 
                 if not self.aliens:
                     self.finish_planet_animation = False
             # URANUS
@@ -813,7 +815,7 @@ class Game:
                 self.s.boss_speed = 3.75
                 self.s.alien_bullets_allowed = 6
                 self.s.extra_shoot_interval = 800
-                self.s.boss_total_hits = 30 
+                self.s.boss_total_hits = 28 
                 if not self.aliens:
                     self.finish_planet_animation = False
             # NEPTUNE
@@ -823,7 +825,7 @@ class Game:
                 self.s.boss_speed = 3.90
                 self.s.alien_bullets_allowed = 6
                 self.s.boss_bullets_allowed = 3
-                self.s.boss_total_hits = 35
+                self.s.boss_total_hits = 32
                 if not self.aliens: 
                     self.finish_planet_animation = False
             
@@ -927,12 +929,13 @@ class Game:
             if not self.s.game_paused:
                 
                 self.check_events()
-                self.screen.fill('black')
+                self.screen.fill('#010113')
                 self.stars.update()
                 self.player.update()
                 self.lasers.update()
                 self.aliens.update(self.s.alien_direction, self.s.alien_speed)
                 self.alien_lasers.update()
+                #self.silver_lasers.update()
                 self.extra_lasers.update()
                 self.boss_lasers.update()
                 self.blocks.update()
@@ -964,6 +967,7 @@ class Game:
                 self.lasers.draw(self.screen)
                 self.aliens.draw(self.screen)
                 self.alien_lasers.draw(self.screen)
+                #self.silver_lasers.draw(self.screen)
                 self.extra_lasers.draw(self.screen)
                 self.boss_lasers.draw(self.screen)
                 self.blocks.draw(self.screen)

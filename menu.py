@@ -163,7 +163,7 @@ class GameOver (Menu):
 
     def game_over_menu(self):
         """Show the game over text on screen and stop the game"""
-        self.count += 0.1
+        #self.count += 0.1
         self.game.display_scoreboard()
         self.game.stars.draw(self.game.screen)
         self.game.planets.draw(self.game.screen) 

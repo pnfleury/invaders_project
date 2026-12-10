@@ -9,24 +9,26 @@ class AlienLaser (Sprite):
         super().__init__()
         self.game = game
         self.sprites = []
-        self.sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/alien_laser_0.png')).convert_alpha())
-        self.sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/alien_laser_1.png')).convert_alpha())
+        self.sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/alien_laser/alien_laser_0.png')).convert_alpha())
+        self.sprites.append (pygame.image.load(self.game.resource_path('assets/graphics/alien_laser/alien_laser_1.png')).convert_alpha())
         self.current_sprite = 0
         self.image = self.sprites[self.current_sprite]
         self.rect = self.image.get_rect(center = pos)
         self.y = float(self.rect.y)
-
+        self.color = '#ff0000'
+    
     def update(self):
-       
         self.current_sprite += 0.2
         if self.current_sprite >= len (self.sprites):
             self.current_sprite = 0
                        
         self.image = self.sprites[int(self.current_sprite)]
+        #self.change_color()
         self.y += self.game.s.alien_laser_speed
         self.rect.y = self.y
         if self.rect.y > self.game.s.screen_heigth: 
             self.kill()
+
 
 class ExtraLaser (Sprite):
     """ Extra laser class """

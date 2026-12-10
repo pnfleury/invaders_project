@@ -29,19 +29,33 @@ class Alien(Sprite):
         self.current_sprite = 0
         self.image = self.sprites[self.current_sprite]
        
-        self.rect = self.image.get_rect(topleft = (x,y))
+        self.rect = self.image.get_rect(topleft = (x, y))
         self.x = float(self.rect.x)
-     
+        self.y = float(self.rect.y)
+        
+        
+    def initial_animation(self):
+        if self.game.s.aliens_animation:
+            self.current_sprite += 0.05
+            if self.current_sprite >= len (self.sprites):
+                self.current_sprite = 0
+                                                            
+            self.image = self.sprites[int(self.current_sprite)]
+            self.y += 1.6
+            self.rect.y = self.y
+            if self.y >= 180:
+                self.game.s.aliens_animation = False
+                self.game.s.aliens_movement = True
     
     def update(self, direction, alien_speed):
-       
-        self.current_sprite += 0.02 * alien_speed
-        if self.current_sprite >= len (self.sprites):
-                self.current_sprite = 0
-                                              
-        self.image = self.sprites[int(self.current_sprite)]
-        self.x += alien_speed * direction 
-        self.rect.x = self.x
+        self.initial_animation()
+        if self.game.s.aliens_movement:
+            self.current_sprite += 0.02 * alien_speed
+            if self.current_sprite >= len (self.sprites):
+                    self.current_sprite = 0                
+            self.image = self.sprites[int(self.current_sprite)]
+            self.x += alien_speed * direction 
+            self.rect.x = self.x
        
         
 class Extra(Sprite):
@@ -118,6 +132,7 @@ class Boss(Sprite):
         
         self.x = float(self.rect.x)
         self.y = float(self.rect.y)
+
     
     def change_color(self):
         nova_imagem = self.image.copy()
@@ -144,10 +159,10 @@ class Boss(Sprite):
                 self.game.s.start_boss_update = True
 
     def move_down(self):
-        self.y += 12
-        self.rect.y = self.y
-        self.game.s.boss_direction *= -1
-        self.game.s.boss_speed += self.game.s.boss_speedup_scale
+         self.y += 12
+         self.rect.y = self.y
+         self.game.s.boss_direction *= -1
+         self.game.s.boss_speed += self.game.s.boss_speedup_scale
     
     def update(self):
         self.initial_animation()
@@ -155,8 +170,14 @@ class Boss(Sprite):
             self.animation()
             self.x += self.game.s.boss_speed * self.game.s.boss_direction
             self.rect.x = self.x
+        
             if self.rect.x > self.game.s.screen_width - self.x_pos or self.rect.x <= 0:
                 self.move_down()
+                
+           
+           
+            
+                
             
         
         
