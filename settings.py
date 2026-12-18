@@ -160,6 +160,7 @@ class Settings:
         self.executed_2 = False
         self.executed_3 = False
         self.executed_4 = False
+        self.executed_5 = False
         self.activate_bonus = False
         self.executed_bonus = False
         # flag for unlock the player input to continue after show the game final screen        

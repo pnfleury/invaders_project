@@ -26,7 +26,7 @@ class Game:
 
         # Lifes indicator on top right screen
         self.life_surf_original = pygame.image.load(self.resource_path('assets/graphics/ship/sprite_0.png')).convert_alpha()
-        self.life_surf = pygame.transform.scale_by(self.life_surf_original, 0.6)
+        self.life_surf = pygame.transform.scale_by(self.life_surf_original, 0.62)
         self.life_rect = self.life_surf.get_rect(midleft = (self.s.screen_width - self.life_surf.get_size()[0] * 2.5, self.s.screen_heigth - 15))
        
         # Title points animation spritesheet
@@ -539,7 +539,7 @@ class Game:
             self.draw_text(f'LEVEL: {self.s.level}',  self.font_scoreboard, self.s.text_col, self.s.screen_width - 80, 20)
         # display the player life remaining
         if self.s.lives == -1: self.s.lives = 0
-        self.draw_text(f'x {self.s.lives}',  self.font_lifes, 'white', self.s.screen_width - self.life_surf.get_size()[0], self.s.screen_heigth - 15)
+        self.draw_text(f'x {self.s.lives}',  self.font_lifes, 'white', self.s.screen_width - self.life_surf.get_size()[0], self.s.screen_heigth - 13)
         self.screen.blit(self.life_surf, self.life_rect)
         # display double shot warning
         if self.s.level == 7 and self.s.double_shoot_warning:
@@ -567,6 +567,11 @@ class Game:
                 self.new_life_sound.play()
                 self.s.active_explosions.append({"pos" : (self.screen_rect.centerx, 50), "time" : 2000, "hit" : 'new_life'})
                 self.s.executed_4 = True
+            case s if s >= 200000 and not self.s.executed_5:
+                self.s.lives += 1
+                self.new_life_sound.play()
+                self.s.active_explosions.append({"pos" : (self.screen_rect.centerx, 50), "time" : 2000, "hit" : 'new_life'})
+                self.s.executed_5 = True
 
     def pause_time(self, time, start):
         """ Take a pause before continuing
@@ -929,13 +934,12 @@ class Game:
             if not self.s.game_paused:
                 
                 self.check_events()
-                self.screen.fill('#010113')
+                self.screen.fill('black')
                 self.stars.update()
                 self.player.update()
                 self.lasers.update()
                 self.aliens.update(self.s.alien_direction, self.s.alien_speed)
                 self.alien_lasers.update()
-                #self.silver_lasers.update()
                 self.extra_lasers.update()
                 self.boss_lasers.update()
                 self.blocks.update()
@@ -967,7 +971,6 @@ class Game:
                 self.lasers.draw(self.screen)
                 self.aliens.draw(self.screen)
                 self.alien_lasers.draw(self.screen)
-                #self.silver_lasers.draw(self.screen)
                 self.extra_lasers.draw(self.screen)
                 self.boss_lasers.draw(self.screen)
                 self.blocks.draw(self.screen)
