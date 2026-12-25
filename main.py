@@ -51,7 +51,7 @@ class Game:
         self.font_scoreboard = pygame.font.Font(self.resource_path('assets/font/Pixelzone.ttf'), 30) 
         self.font_points = pygame.font.Font(self.resource_path('assets/font/Pixelzone.ttf'), 24)
         self.font_lifes = pygame.font.Font(self.resource_path('assets/font/Pixelzone.ttf'), 20)
-        self.font_planets = pygame.font.Font(self.resource_path('assets/font/Y224-2vdae.ttf'), 36)
+        self.font_planets = pygame.font.Font(self.resource_path('assets/font/determination.ttf'), 36)
         self.font_display = pygame.font.Font(self.resource_path('assets/font/Pixeled.ttf'), 18)
         self.font_game_over = pygame.font.Font(self.resource_path('assets/font/Pixeled.ttf'), 48)
         self.font_initials = pygame.font.Font(self.resource_path('assets/font/Y224-2vdae.ttf'), 42)
@@ -187,7 +187,8 @@ class Game:
         # Call functions for create stars
         self.create_stars(self.s.x, self.s.y)
 
-       
+        self.color = 0
+    
     """ GAME FUNCTIONS """
 
     def resource_path(self,relative_path):
@@ -265,7 +266,7 @@ class Game:
             
             if pos_y >= self.s.screen_heigth - self.player_sprite.image.get_width():
                 self.s.lives = -1
-            else: 
+            else:
                 self.s.alien_direction *= -1 
                
     
@@ -334,20 +335,38 @@ class Game:
                 case 'fleet_bottom':
                     self.player_hit()
                     self.s.lives = -1
+                case 'mercurio':
+                    self.color += 4
+                    if self.color >= 255: self.color = 0
+                    self.draw_text(f'ORBITING MERCURY',  self.font_planets, (self.color, self.color, self.color), exp['pos'][0], exp['pos'][1]) 
+                case 'venus':
+                    self.color += 4
+                    if self.color >= 255: self.color = 0
+                    self.draw_text(f'ORBITING VENUS',  self.font_planets, (self.color, self.color, self.color), exp['pos'][0], exp['pos'][1])
                 case 'earth':
-                    self.draw_text(f'DEFEND EARTH',  self.font_planets, '#E1E6E7', exp['pos'][0], exp['pos'][1])
-                case 'moon':
-                    self.draw_text(f'DEFEND MOON',  self.font_planets, '#E1E6E7', exp['pos'][0], exp['pos'][1])
+                    self.color += 4
+                    if self.color >= 255: self.color = 0
+                    self.draw_text(f'ORBITING EARTH',  self.font_planets, (self.color, self.color, self.color), exp['pos'][0], exp['pos'][1])
                 case 'mars':
-                    self.draw_text(f'DEFEND MARS',  self.font_planets, '#E1E6E7', exp['pos'][0], exp['pos'][1])
+                    self.color += 4
+                    if self.color >= 255: self.color = 0
+                    self.draw_text(f'ORBITING MARS',  self.font_planets, (self.color, self.color, self.color), exp['pos'][0], exp['pos'][1])
                 case 'jupiter':
-                    self.draw_text(f'DEFEND JUPITER',  self.font_planets, '#E1E6E7', exp['pos'][0], exp['pos'][1])
+                    self.color += 4
+                    if self.color >= 255: self.color = 0
+                    self.draw_text(f'ORBITING JUPITER',  self.font_planets, (self.color, self.color, self.color), exp['pos'][0], exp['pos'][1])
                 case 'saturn':
-                    self.draw_text(f'DEFEND SATURN',  self.font_planets, '#E1E6E7', exp['pos'][0], exp['pos'][1])
+                    self.color += 4
+                    if self.color >= 255: self.color = 0
+                    self.draw_text(f'ORBITING SATURN',  self.font_planets, (self.color, self.color, self.color), exp['pos'][0], exp['pos'][1])
                 case 'uranus':
-                    self.draw_text(f'DEFEND URANUS',  self.font_planets, '#E1E6E7', exp['pos'][0], exp['pos'][1])
+                    self.color += 4
+                    if self.color >= 255: self.color = 0
+                    self.draw_text(f'ORBITING URANUS',  self.font_planets, (self.color, self.color, self.color), exp['pos'][0], exp['pos'][1])
                 case 'netuno':
-                    self.draw_text(f'DEFEND NEPTUNE',  self.font_planets, '#E1E6E7', exp['pos'][0], exp['pos'][1])
+                    self.color += 4
+                    if self.color >= 255: self.color = 0
+                    self.draw_text(f'ORBITING NEPTUNE',  self.font_planets, (self.color, self.color, self.color), exp['pos'][0], exp['pos'][1])
                 case 'double_shoot':
                     if not self.s.played_once:
                         self.warning_sound.play()
@@ -409,6 +428,8 @@ class Game:
                     self.boss_loss_sound.play()
                     self.boss.empty()
                     self.boss_explosion.add(BossExplosion (self.boss_sprite.rect.center, self))
+                    if self.s.level == 3:
+                        self.s.double_shoot_warning = True
                     self.s.boss_hits = 0
                 laser.kill()
                 self.explosion_sound.play()
@@ -541,11 +562,13 @@ class Game:
         if self.s.lives == -1: self.s.lives = 0
         self.draw_text(f'x {self.s.lives}',  self.font_lifes, 'white', self.s.screen_width - self.life_surf.get_size()[0], self.s.screen_heigth - 13)
         self.screen.blit(self.life_surf, self.life_rect)
-        # display double shot warning
-        if self.s.level == 7 and self.s.double_shoot_warning:
+    
+    
+    def warning(self):
+        if self.s.double_shoot_warning:
             self.blink_text()
             if self.blink_time > 1:
-                self.s.active_explosions.append({"pos" : (self.screen_rect.centerx, 50), "time" : 50, "hit" : 'double_shoot'}) 
+                self.s.active_explosions.append({"pos" : (self.screen_rect.centerx, self.screen_rect.centery), "time" : 50, "hit" : 'double_shoot'})
             if self.pause_time (10, True):
                 self.s.double_shoot_warning = False
 
@@ -625,7 +648,7 @@ class Game:
     def destroy_remaining_extra (self):
         if self.extra:
             for extra in self.extra:
-                self.s.active_explosions.append({"pos" : (extra.rect.x, extra.rect.y), "time" : 300, "hit" : "extra_explosion"})
+                self.extra_explosion.add(ExtraExplosion(extra.rect.center, self))
                 self.extra_explosion_sound.play()
                 self.extra.empty()
                 self.extra_alien_sound.stop()
@@ -646,7 +669,7 @@ class Game:
     def planet_animation(self):
         """ hide and show planets """
         if not self.finish_planet_animation:
-            if self.s.level in (3, 6, 9, 12, 15, 18, 21) and not (self.aliens):  
+            if self.s.level in (3, 6, 9, 12, 15, 18, 21, 24) and not (self.aliens):  
                 self.clean_scenary()
                 if self.s.boss_warning:
                     self.s.active_explosions.append({"pos" : (self.screen_rect.centerx, 50), "time" : 3000, "hit" : 'warning'})
@@ -666,7 +689,7 @@ class Game:
                             self.planet.execute_hide_planet = True
                             if self.pause_time(10, True):
                                 # Go to beat game menu if you beat the game.
-                                if self.s.level == 21:
+                                if self.s.level == 24:
                                     self.ship_thruster_sound.fadeout(2000)
                                     self.finish_planet_animation = True
                                     self.s.moving_stars = False
@@ -747,90 +770,148 @@ class Game:
     
     def restart_speed(self):
         """ Restart the alien fleet speed"""
-        self.s.alien_speed = 0.78
+        match self.s.level:
+            case 1 | 2 | 3:
+                self.s.alien_speed = 0.50
+            case 4 | 5 | 6:
+                self.s.alien_speed = 0.60
+            case 7 | 8 | 9:
+                self.s.alien_speed = 0.70
+            case 10 | 11 | 12:
+                self.s.alien_speed = 0.80
+            case 13 | 14 | 15:
+                self.s.alien_speed = 0.90
+            case 16 | 17 | 18:
+                self.s.alien_speed = 0.95
+            case 19 | 20 | 21:
+                self.s.alien_speed = 1.03
+            case 22 | 23 | 24:
+                self.s.alien_speed = 1.05
+
 
     def describe_planet(self):
         """ Show the planet name on the middle of screen"""
         match self.i:
-            case 0: planet = "earth"   
-            case 1: planet = "moon"
-            case 2: planet = "mars"
-            case 3: planet = "jupiter"
-            case 4: planet = "saturn"
-            case 5: planet = "uranus"
-            case 6: planet = "netuno"
+            case 0: planet = "mercurio"
+            case 1: planet = "venus"
+            case 2: planet = "earth"   
+            case 3: planet = "mars"
+            case 4: planet = "jupiter"
+            case 5: planet = "saturn"
+            case 6: planet = "uranus"
+            case 7: planet = "netuno"
         self.s.active_explosions.append({"pos" : (self.screen_rect.center), "time" : 3000, "hit" : planet})   
      
     def raise_difficulty(self):
         """Increase the game's difficulty by raising the number of shots fired by the alien fleet
           as the level rises. Raise the number of player's shots starting on level 4 """
         match self.s.level:
-            # EARTH
-            case 1 | 2 | 3:
+            # MERCURY
+            case 1:
                 self.s.color_index = 0
-                self.s.alien_bullets_allowed = 1
+            case 2:
+                self.s.alien_bullets_allowed = 2
+            case 3:
+                self.s.alien_bullets_allowed = 3
                 if not self.aliens:
                     self.finish_planet_animation = False 
-            # MOON
-            case 4 | 5 | 6:
+            # VENUS
+            case 4:
                 self.s.color_index = 1
-                self.s.activate_extra_shot = True
-                self.s.alien_speed = 0.83 # 5% increase fleet speed
-                self.s.boss_speed = 3.15
+                self.s.alien_speed = 0.60 # 10% increase fleet speed
                 self.s.alien_bullets_allowed = 2
+                self.s.shoots_allowed = 2 
+                self.s.activate_extra_shot = True
                 self.s.extra_bullets_allowed = 1
-                self.s.boss_total_hits = 14
+            case 5:
+                self.s.alien_bullets_allowed = 3
+            case 6:
+                self.s.alien_bullets_allowed = 3
+                self.s.boss_speed = 3.15
+                self.s.boss_total_hits = 20
                 if not self.aliens:
                     self.finish_planet_animation = False              
-            # MARS
-            case 7 | 8 | 9:
+            # EARTH
+            case 7:
                 self.s.color_index = 2
-                self.s.alien_speed = 0.88 # 5% increase fleet speed
-                self.s.boss_speed = 3.30
+                self.s.alien_speed = 0.70
                 self.s.alien_bullets_allowed = 3
-                self.s.extra_bullets_allowed = 2
-                self.s.shoots_allowed = 2
-                self.s.boss_total_hits = 20 
-                if not self.aliens:
-                    self.finish_planet_animation = False      
-            # JUPITER
-            case 10 | 11 | 12:
-                self.s.color_index = 3
-                self.s.alien_speed = 0.93 # 5% increase fleet speed
-                self.s.boss_speed = 3.45
+            case 8:
+                self.s.alien_bullets_allowed = 4 
+            case 9:
                 self.s.alien_bullets_allowed = 4
-                self.s.extra_bullets_allowed = 3
-                self.s.boss_bullets_allowed = 2
+                self.s.boss_speed = 3.30 
                 self.s.boss_total_hits = 22 
                 if not self.aliens:
-                    self.finish_planet_animation = False
-            # SATURN
-            case 13 | 14 | 15:
-                self.s.color_index = 4
-                self.s.alien_speed = 0.98 # 5% increase fleet speed
-                self.s.boss_speed = 3.60
+                    self.finish_planet_animation = False      
+            # MARS
+            case 10:
+                self.s.color_index = 3
+                self.s.alien_speed = 0.80 
+                self.s.alien_bullets_allowed = 4
+            case 11:
+                self.s.alien_bullets_allowed = 5    
+            case 12:
                 self.s.alien_bullets_allowed = 5
+                self.s.boss_speed = 3.45
+                self.s.boss_bullets_allowed = 2
                 self.s.boss_total_hits = 24 
                 if not self.aliens:
                     self.finish_planet_animation = False
-            # URANUS
-            case 16 | 17 | 18:
-                self.s.color_index = 5
-                self.s.alien_speed = 1.03 # 5% increase fleet speed
-                self.s.boss_speed = 3.75
+            # JUPITER
+            case 13:
+                self.s.color_index = 4
+                self.s.alien_speed = 0.90 
+                self.s.alien_bullets_allowed = 5
+            case 14:
                 self.s.alien_bullets_allowed = 6
+            case 15:
+                self.s.alien_bullets_allowed = 6
+                self.s.boss_speed = 3.60
+                self.s.boss_bullets_allowed = 2
+                self.s.boss_total_hits = 25 
+                if not self.aliens:
+                    self.finish_planet_animation = False
+            # SATURN
+            case 16:
+                self.s.color_index = 5
+                self.s.alien_speed = 0.95 
+                self.s.alien_bullets_allowed = 6
+                self.s.extra_bullets_allowed = 2
+            case 17:
+                self.s.alien_bullets_allowed = 6
+            case 18:
+                self.s.alien_bullets_allowed = 6
+                self.s.boss_speed = 3.60
+                self.s.boss_total_hits = 26 
+                if not self.aliens:
+                    self.finish_planet_animation = False
+            # URANUS
+            case 19:
+                self.s.color_index = 6
+                self.s.alien_speed = 1.00
+                self.s.alien_bullets_allowed = 6
+                self.s.extra_bullets_allowed = 2
                 self.s.extra_shoot_interval = 800
-                self.s.boss_total_hits = 28 
+            case 20:
+                self.s.alien_bullets_allowed = 6
+            case 21:
+                self.s.alien_bullets_allowed = 6
+                self.s.boss_speed = 3.75
+                self.s.boss_total_hits = 27 
                 if not self.aliens:
                     self.finish_planet_animation = False
             # NEPTUNE
-            case 19 | 20 | 21:
-                self.s.color_index = 6
-                self.s.alien_speed = 1.03 # keep fleet speed
-                self.s.boss_speed = 3.90
+            case 22:
+                self.s.color_index = 7
+                self.s.alien_speed = 1.05
+                self.s.alien_bullets_allowed = 7
+            case 23:
                 self.s.alien_bullets_allowed = 6
+            case 24:
+                self.s.boss_speed = 3.90
                 self.s.boss_bullets_allowed = 3
-                self.s.boss_total_hits = 32
+                self.s.boss_total_hits = 30
                 if not self.aliens: 
                     self.finish_planet_animation = False
             
@@ -966,9 +1047,11 @@ class Game:
         
                 self.stars.draw(self.screen)
                 self.planets.draw(self.screen)
+                self.lasers.draw(self.screen)
                 self.player.draw (self.screen)
                 self.display_scoreboard()
-                self.lasers.draw(self.screen)
+                self.warning()
+                
                 self.aliens.draw(self.screen)
                 self.alien_lasers.draw(self.screen)
                 self.extra_lasers.draw(self.screen)

@@ -94,7 +94,7 @@ class Menu():
                     if self.wait > 85: self.wait = 0
             
             self.draw_text_topleft("2026 PAULO FLEURY", self.game.font_copyright, '#c4c4c4', 65, self.game.s.screen_heigth - 50)
-            self.draw_text_topleft("V.0.5.0-BETA", self.game.font_copyright, '#c4c4c4', 65, self.game.s.screen_heigth - 35)
+            self.draw_text_topleft("V.0.6.0-BETA", self.game.font_copyright, '#c4c4c4', 65, self.game.s.screen_heigth - 35)
             self.game.screen.blit(self.copyright_image, (45, self.game.s.screen_heigth - 48)) 
 
             self.game.screen.blit(self.keys_image, (65, 300)) 

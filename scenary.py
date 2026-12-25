@@ -59,13 +59,15 @@ class Planet(Sprite):
         super().__init__()
         self.game = game
         self.list = []
+        self.list.append(pygame.image.load(self.game.resource_path('assets/graphics/planets/mercurio.png')).convert_alpha())
+        self.list.append(pygame.image.load(self.game.resource_path('assets/graphics/planets/venus.png')).convert_alpha())
         self.list.append(pygame.image.load(self.game.resource_path('assets/graphics/planets/earth.png')).convert_alpha())
-        self.list.append(pygame.image.load(self.game.resource_path('assets/graphics/planets/moon.png')).convert_alpha())
         self.list.append(pygame.image.load(self.game.resource_path('assets/graphics/planets/mars.png')).convert_alpha())
         self.list.append(pygame.image.load(self.game.resource_path('assets/graphics/planets/jupiter.png')).convert_alpha())
         self.list.append(pygame.image.load(self.game.resource_path('assets/graphics/planets/saturn.png')).convert_alpha())
         self.list.append(pygame.image.load(self.game.resource_path('assets/graphics/planets/uranus.png')).convert_alpha())
         self.list.append(pygame.image.load(self.game.resource_path('assets/graphics/planets/netuno.png')).convert_alpha())
+        
         self.current_planet = 0
         self.image = self.list[self.current_planet]
         self.image_height = self.image.get_height()
@@ -77,9 +79,9 @@ class Planet(Sprite):
 
     def show_planet(self):
             self.rect.y -= 2
-            if self.image == self.list[4]:
+            if self.image == self.list[5]: #saturn
                 self.divisor = self.game.s.screen_heigth
-            elif self.image == self.list[5]: 
+            elif self.image == self.list[6]: #uranus
                 self.divisor = 7 
             else: 
                 self.divisor = 3 

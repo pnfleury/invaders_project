@@ -47,6 +47,13 @@ class Alien(Sprite):
                 self.game.s.aliens_animation = False
                 self.game.s.aliens_movement = True
     
+    # def movement_one (self, alien_speed):
+    #     if self.value == 100 or self.value == 200: 
+    #         direction *= -1
+    #         self.x += alien_speed * direction 
+    #         self.rect.x = self.x
+
+    
     def update(self, direction, alien_speed):
         self.initial_animation()
         if self.game.s.aliens_movement:
@@ -54,7 +61,7 @@ class Alien(Sprite):
             if self.current_sprite >= len (self.sprites):
                     self.current_sprite = 0                
             self.image = self.sprites[int(self.current_sprite)]
-            self.x += alien_speed * direction 
+            self.x += float(alien_speed) * direction 
             self.rect.x = self.x
        
         

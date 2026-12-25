@@ -83,13 +83,13 @@ class Settings:
        
    
         # Extra alien settings
-        self.extra_color = ['#287ab8', '#8b8786', '#ff0000', '#cd5d0d', '#d99b52', '#06f8fd', '#4165f9' ]
+        self.extra_color = ['#747474','#e2bc94','#287ab8', '#ff0000', '#cd5d0d', '#d99b52', '#06f8fd', '#4165f9' ]
         self.color_index = 0
         self.range_a = 800
         self.range_b = 1600
         self.extra_spawn_time = randint (self.range_a, self.range_b)
         self.extra_speed = 1.8
-        self.extra_list_points = [100, 200, 500, 800, 1000]
+        self.extra_list_points = [100, 300, 500, 800, 1000]
         self.extra_point = 0
 
               
@@ -124,7 +124,7 @@ class Settings:
         self.shoots_allowed = 1
         self.thruster_time = 5
         # alien fleet
-        self.alien_speed = 0.78 
+        self.alien_speed = 0.50
         self.alien_bullets_allowed = 1
         self.alien_laser_speed = 3
         self.aliens_animation = True
@@ -165,7 +165,7 @@ class Settings:
         self.executed_bonus = False
         # flag for unlock the player input to continue after show the game final screen        
         self.unlock_input = False
-        self.double_shoot_warning = True
+        self.double_shoot_warning = False
         self.boss_warning = True
         self.played_once = False
         self.wait = 0
